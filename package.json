@@ -1,3 +1,4 @@
+
 {
   "name": "winter-village",
   "version": "1.0.0",
@@ -7,7 +8,7 @@
     "start": "node server.js"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": "22.x"
   },
   "dependencies": {
     "mongodb": "^7.10.1"
