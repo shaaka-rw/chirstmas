@@ -166,16 +166,16 @@ body::before{background:radial-gradient(ellipse at 17% 28%,#38b75c55 0,transpare
   <p>Share a little Christmas kindness.</p>
   <div class="login-name-field">
    <label for="login-name">Your name</label>
-   <input id="login-name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="Enter your name" required>
+   <input id="login-name" name="name" type="text" maxlength="80" autocomplete="name" inputmode="none" readonly placeholder="Enter your name" required>
   </div>
   <div class="password-field">
    <label id="login-password-label" for="login-password">Password</label>
-   <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Enter the password" required>
+   <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" inputmode="none" readonly placeholder="Enter the password" required>
   </div>
   <div id="login-status" role="status" aria-live="polite"></div>
   <button type="submit" hidden aria-hidden="true" tabindex="-1">Enter</button>
  </form>
- <div id="login-keyboard" aria-label="Password keyboard"></div>
+ <div id="login-keyboard" aria-label="Login keyboard"></div>
 </section>
 <div id="winter-title" aria-hidden="true">Merry Christmas, Dear Friend!</div>
 <svg id="tree-message" viewBox="0 0 360 160" aria-hidden="true">
@@ -319,7 +319,7 @@ let time=0,angle=0,x=null,last=performance.now()
 const clamp=v=>Math.min(1,Math.max(0,v))
 const loginPanel=document.querySelector('#login-panel'),loginInput=document.querySelector('#login-password'),loginNameInput=document.querySelector('#login-name'),loginForm=document.querySelector('#login-form')
 const loginKeyboard=document.querySelector('#login-keyboard'),loginStatus=document.querySelector('#login-status')
-let loginPassed=false,treeBuildElapsed=TREE_BUILD_DURATION,letterDismissed=false,loginPending=false,loggedInName=''
+let loginPassed=false,treeBuildElapsed=TREE_BUILD_DURATION,letterDismissed=false,loginPending=false,loggedInName='',activeLoginInput=loginNameInput
 function addLoginKeyRow(keys){
  const row=document.createElement('div');row.className='login-key-row'
  for(const item of keys){
@@ -377,14 +377,16 @@ async function attemptLogin(){
 }
 function pressLoginKey(value){
  if(value==='UNLOCK'){attemptLogin();return}
- if(value==='CLEAR'){loginInput.value='';loginStatus.textContent='';return}
- if(value==='SPACE'&&loginInput.value.length<128){loginInput.value+=' ';loginStatus.textContent='';return}
- if(value==='BACKSPACE'){loginInput.value=loginInput.value.slice(0,-1);loginStatus.textContent='';return}
- if(/^[A-Z0-9]$/.test(value)&&loginInput.value.length<128){
-  loginInput.value+=value.toLowerCase()
+ if(value==='CLEAR'){activeLoginInput.value='';loginStatus.textContent='';return}
+ if(value==='SPACE'&&activeLoginInput.value.length<Number(activeLoginInput.maxLength)){activeLoginInput.value+=' ';loginStatus.textContent='';return}
+ if(value==='BACKSPACE'){activeLoginInput.value=activeLoginInput.value.slice(0,-1);loginStatus.textContent='';return}
+ if(/^[A-Z0-9]$/.test(value)&&activeLoginInput.value.length<Number(activeLoginInput.maxLength)){
+  activeLoginInput.value+=activeLoginInput===loginInput?value.toLowerCase():value
   loginStatus.textContent=''
  }
 }
+loginNameInput.addEventListener('focus',()=>{activeLoginInput=loginNameInput})
+loginInput.addEventListener('focus',()=>{activeLoginInput=loginInput})
 loginForm.addEventListener('submit',event=>{event.preventDefault();attemptLogin()})
 loginKeyboard.addEventListener('click',event=>{
  const key=event.target.closest('.login-key')
@@ -392,7 +394,9 @@ loginKeyboard.addEventListener('click',event=>{
 })
 addEventListener('keydown',event=>{
  if(loginPanel.hidden)return
- if(event.target.matches('input'))return
+ if(event.target.matches('#login-name, #login-password')){
+  activeLoginInput=event.target
+ }
  if(/^[a-z]$/i.test(event.key)){event.preventDefault();pressLoginKey(event.key.toUpperCase())}
  else if(/^[0-9]$/.test(event.key)){event.preventDefault();pressLoginKey(event.key)}
  else if(event.key===' '){event.preventDefault();pressLoginKey('SPACE')}
