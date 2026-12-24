@@ -1,0 +1,15 @@
+{
+  "name": "winter-village",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend for the Winter Village experience",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "mongodb": "^7.10.1"
+  }
+}
