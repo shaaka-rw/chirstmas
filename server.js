@@ -18,14 +18,11 @@ const SESSION_COOKIE = "winter_session";
 const RECEIVED_SESSION_COOKIE = "received_session";
 const SESSION_LIFETIME_MS = 8 * 60 * 60 * 1000;
 const RECEIVED_SESSION_LIFETIME_MS = 60 * 60 * 1000;
-const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-const LOGIN_ATTEMPT_LIMIT = 5;
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_LETTER_LENGTH = 4000;
 const MAX_SENDER_NAME_LENGTH = 80;
 const MIN_ACCOUNT_PASSWORD_LENGTH = 8;
 const MAX_ACCOUNT_PASSWORD_LENGTH = 128;
-const REGISTRATION_ATTEMPT_LIMIT = 10;
 const scryptAsync = promisify(scrypt);
 const accessPasswordDigest = PASSWORD
   ? createHash("sha256").update(PASSWORD).digest()
@@ -37,10 +34,6 @@ const MESSAGES_FILE = path.join(DATA_DIRECTORY, "messages.json");
 const USERS_FILE = path.join(DATA_DIRECTORY, "users.json");
 const sessions = new Map();
 const receivedSessions = new Map();
-const accessAttempts = new Map();
-const authAttempts = new Map();
-const registrationAttempts = new Map();
-const receivedLoginAttempts = new Map();
 const mongoClient = MONGODB_URI && !hasMongoPlaceholders ? new MongoClient(MONGODB_URI) : null;
 let lettersCollection;
 let usersCollection;
@@ -93,10 +86,6 @@ function hasJsonContentType(request) {
     .split(";", 1)[0]
     .trim()
     .toLowerCase() === "application/json";
-}
-
-function getClientAddress(request) {
-  return request.socket.remoteAddress || "unknown";
 }
 
 function normalizeUserName(name) {
@@ -235,16 +224,6 @@ function issueReceivedSession(request, response) {
   });
 }
 
-function getLoginAttempt(address, attempts) {
-  const now = Date.now();
-  let attempt = attempts.get(address);
-  if (!attempt || now - attempt.startedAt >= LOGIN_WINDOW_MS) {
-    attempt = { startedAt: now, count: 0 };
-    attempts.set(address, attempt);
-  }
-  return attempt;
-}
-
 function getCookieToken(request, cookieName) {
   const cookies = (request.headers.cookie || "").split(";");
   for (const cookie of cookies) {
@@ -380,16 +359,6 @@ async function handleAccessLogin(request, response) {
     return;
   }
 
-  const address = getClientAddress(request);
-  const attempt = getLoginAttempt(address, accessAttempts);
-  if (attempt.count >= LOGIN_ATTEMPT_LIMIT) {
-    const retryAfter = Math.ceil((attempt.startedAt + LOGIN_WINDOW_MS - Date.now()) / 1000);
-    sendJson(response, 429, { error: "Too many attempts. Try again later." }, {
-      "Retry-After": String(Math.max(1, retryAfter)),
-    });
-    return;
-  }
-
   const body = await readJson(request);
   if (!body || typeof body !== "object" || Array.isArray(body) ||
       typeof body.name !== "string" || !body.name.trim() ||
@@ -404,19 +373,16 @@ async function handleAccessLogin(request, response) {
   if (normalizeUserName(name) === "remy" && RECEIVED_MESSAGES_PASSWORD) {
     const receivedPasswordDigest = createHash("sha256").update(RECEIVED_MESSAGES_PASSWORD).digest();
     if (timingSafeEqual(receivedPasswordDigest, candidateDigest)) {
-      accessAttempts.delete(address);
       issueReceivedSession(request, response);
       return;
     }
   }
 
   if (!timingSafeEqual(accessPasswordDigest, candidateDigest)) {
-    attempt.count += 1;
     sendJson(response, 401, { error: "That name and password combination is not correct." });
     return;
   }
 
-  accessAttempts.delete(address);
   issueAccessSession(request, response, name);
 }
 
@@ -481,17 +447,6 @@ async function handleRegister(request, response) {
     return;
   }
 
-  const address = getClientAddress(request);
-  const attempt = getLoginAttempt(address, registrationAttempts);
-  if (attempt.count >= REGISTRATION_ATTEMPT_LIMIT) {
-    const retryAfter = Math.ceil((attempt.startedAt + LOGIN_WINDOW_MS - Date.now()) / 1000);
-    sendJson(response, 429, { error: "Too many attempts. Try again later." }, {
-      "Retry-After": String(Math.max(1, retryAfter)),
-    });
-    return;
-  }
-  attempt.count += 1;
-
   const body = await readJson(request);
   if (!validateAuthBody(body, true)) {
     sendJson(response, 400, {
@@ -550,16 +505,6 @@ async function handleLogin(request, response) {
     return;
   }
 
-  const address = getClientAddress(request);
-  const attempt = getLoginAttempt(address, authAttempts);
-  if (attempt.count >= LOGIN_ATTEMPT_LIMIT) {
-    const retryAfter = Math.ceil((attempt.startedAt + LOGIN_WINDOW_MS - Date.now()) / 1000);
-    sendJson(response, 429, { error: "Too many attempts. Try again later." }, {
-      "Retry-After": String(Math.max(1, retryAfter)),
-    });
-    return;
-  }
-
   const body = await readJson(request);
   if (!validateAuthBody(body)) {
     sendJson(response, 400, { error: "Enter your name and password." });
@@ -568,12 +513,10 @@ async function handleLogin(request, response) {
 
   const user = await findUserByName(normalizeUserName(body.name));
   if (!user || !await verifyAccountPassword(body.password, user)) {
-    attempt.count += 1;
     sendJson(response, 401, { error: "That name and password do not match." });
     return;
   }
 
-  authAttempts.delete(address);
   await issueUserSession(request, response, user);
 }
 
@@ -665,16 +608,6 @@ async function handleReceivedLogin(request, response) {
     return;
   }
 
-  const address = getClientAddress(request);
-  const attempt = getLoginAttempt(address, receivedLoginAttempts);
-  if (attempt.count >= LOGIN_ATTEMPT_LIMIT) {
-    const retryAfter = Math.ceil((attempt.startedAt + LOGIN_WINDOW_MS - Date.now()) / 1000);
-    sendJson(response, 429, { error: "Too many attempts. Try again later." }, {
-      "Retry-After": String(Math.max(1, retryAfter)),
-    });
-    return;
-  }
-
   const body = await readJson(request);
   if (!body || typeof body.password !== "string" || body.password.length > 128) {
     sendJson(response, 400, { error: "A valid password is required." });
@@ -684,12 +617,10 @@ async function handleReceivedLogin(request, response) {
   const candidateDigest = createHash("sha256").update(body.password).digest();
   const expectedDigest = createHash("sha256").update(RECEIVED_MESSAGES_PASSWORD).digest();
   if (!timingSafeEqual(expectedDigest, candidateDigest)) {
-    attempt.count += 1;
     sendJson(response, 401, { error: "That password is not correct." });
     return;
   }
 
-  receivedLoginAttempts.delete(address);
   issueReceivedSession(request, response);
 }
 
