@@ -18,11 +18,12 @@ const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_ATTEMPT_LIMIT = 5;
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_LETTER_LENGTH = 4000;
+const hasMongoPlaceholders = Boolean(MONGODB_URI && /<[^>]+>/.test(MONGODB_URI));
 const DATA_DIRECTORY = path.join(__dirname, "data");
 const LETTER_FILE = path.join(DATA_DIRECTORY, "letter.json");
 const sessions = new Map();
 const loginAttempts = new Map();
-const mongoClient = MONGODB_URI ? new MongoClient(MONGODB_URI) : null;
+const mongoClient = MONGODB_URI && !hasMongoPlaceholders ? new MongoClient(MONGODB_URI) : null;
 let lettersCollection;
 let localSavedLetter = null;
 const passwordDigest = PASSWORD
@@ -315,8 +316,12 @@ async function handleRequest(request, response) {
 }
 
 async function start() {
-  if (MONGODB_URI) {
+  if (hasMongoPlaceholders) {
+    throw new Error("Replace the placeholder values in .env with your MongoDB Atlas credentials.");
+  }
+  if (mongoClient) {
     await mongoClient.connect();
+    console.log("Connected to MongoDB Atlas successfully.");
     lettersCollection = mongoClient.db(MONGODB_DATABASE).collection("letters");
   } else {
     await loadLocalLetter();
