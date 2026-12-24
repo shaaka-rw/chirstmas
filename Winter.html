@@ -182,6 +182,7 @@ let seed=1325
 function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const tau=2*Math.PI,turns=6.5,arrival=p=>.74+8.7*p-1.85*p*p
 const BUILD_SPEED=0.25,TREE_BUILD_DURATION=8.7
+let treeRotationMultiplier=1
 const radiusAt=p=>2.33*Math.pow(1-p,.84)+.04
 function polar(r,a,y){return new T.Vector3(r*Math.sin(a),y,r*Math.cos(a))}
 function garlandPoint(p){return polar(radiusAt(p)+.13,tau*turns*p,-2.75+5.85*p)}
@@ -376,7 +377,7 @@ function draw(t){
  tree.scale.z+=(targetScaleX-tree.scale.z)*.04
  tree.position.x+=((splitLayout?-halfWidth*.45:0)-tree.position.x)*.04
  tree.position.y+=(-3.28*(1-targetScaleY)-tree.position.y)*.04
- clock.value=buildTime;tree.rotation.y=angle+t*.24
+ clock.value=buildTime;tree.rotation.y=angle+t*.24*treeRotationMultiplier
  const progressAt=elapsed=>clamp((8.7-Math.sqrt(Math.max(0,8.7**2-7.4*(elapsed-.74))))/3.7)
  const p=progressAt(buildTime)
  spark.position.copy(garlandPoint(p));spark.visible=p<1
@@ -396,7 +397,8 @@ canvas.onlostpointercapture=()=>x=null
 const backgroundMusic=new Audio('emotion.mp3')
 backgroundMusic.loop=true;backgroundMusic.volume=.35;backgroundMusic.preload='auto';backgroundMusic.autoplay=true
 const musicIndicator=document.querySelector('#music-indicator'),musicStatus=document.querySelector('#music-status')
-backgroundMusic.addEventListener('playing',()=>{musicIndicator.classList.add('is-playing');musicStatus.textContent='Now playing'})
+let currentMusicFile='emotion.mp3'
+backgroundMusic.addEventListener('playing',()=>{musicIndicator.classList.add('is-playing');musicStatus.textContent=currentMusicFile==='Jinglepiano.mp3'?'Now playing ':'Now playing'})
 backgroundMusic.addEventListener('pause',()=>{if(!musicUnavailable){musicIndicator.classList.remove('is-playing');musicStatus.textContent='Music paused'}})
 let musicStarted=false,musicUnavailable=false
 function markMusicUnavailable(message,error){
@@ -405,7 +407,7 @@ function markMusicUnavailable(message,error){
  if(error)console.error(message,error)
  else console.error(message)
 }
-backgroundMusic.addEventListener('error',()=>markMusicUnavailable('Unable to load emotion.mp3; place the file beside Winter.html.',backgroundMusic.error))
+backgroundMusic.addEventListener('error',()=>markMusicUnavailable(`Unable to load ${currentMusicFile}; place the file beside Winter.html.`,backgroundMusic.error))
 async function startMusic(){
  if(musicStarted||musicUnavailable)return
  try{
@@ -413,12 +415,20 @@ async function startMusic(){
   musicStarted=true
  }catch(error){
   if(error.name==='NotAllowedError'){musicStatus.textContent='Tap or press a key to play';return}
-  markMusicUnavailable('Unable to play emotion.mp3:',error)
+  markMusicUnavailable(`Unable to play ${currentMusicFile}:`,error)
  }
+}
+async function switchToJinglePiano(){
+ if(currentMusicFile==='Jinglepiano.mp3')return
+ currentMusicFile='Jinglepiano.mp3';musicStarted=false;musicUnavailable=false
+ musicIndicator.classList.remove('is-unavailable')
+ musicStatus.textContent='Switching music...'
+ backgroundMusic.src=currentMusicFile;backgroundMusic.load()
+ await startMusic()
 }
 const letterPanel=document.querySelector('#letter-panel'),letterCopy=document.querySelector('#letter-copy')
 const letterText=document.querySelector('#letter-content'),virtualKeyboard=document.querySelector('#virtual-keyboard'),writerStatus=document.querySelector('#writer-status'),closeLetterButton=document.querySelector('#close-letter')
-const treeMessage=document.querySelector('#tree-message'),treeMessageAnchor=new T.Vector3()
+const treeMessage=document.querySelector('#tree-message'),treeMessageText=treeMessage.querySelector('textPath'),treeMessageAnchor=new T.Vector3()
 const LETTER_TEXT="As Christmas comes around, I find myself remembering the moments we shared. Even though life has taken us in different directions, a part of me will always appreciate the memories we created together.\n\nI don't know what the future holds for us, but I sincerely wish you happiness, peace, and love this Christmas. Maybe we are no longer together, but that doesn't mean I have forgotten how special you once were to me.\n\nMerry Christmas. ❤️🎄 May your heart find every beautiful thing it deserves."
 let letterCharacters=Array.from(LETTER_TEXT)
 const virtualKeys=new Map()
@@ -500,6 +510,9 @@ async function sendWrittenMessage(){
   if(result.ok!==true)throw new Error('Letter API returned an invalid response.')
   letterCharacters=Array.from(message);userMessage=message;letterText.textContent=message
   messageSent=true;writerStatus.textContent='Letter saved.'
+  treeMessageText.textContent='Merry Christmas to Reine'
+  treeRotationMultiplier=2.5
+  switchToJinglePiano()
  }catch(error){
   writerStatus.textContent='Unable to save the letter. Please try again.'
   console.error('Unable to save the written letter:',error)

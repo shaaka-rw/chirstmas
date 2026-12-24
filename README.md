@@ -19,7 +19,7 @@ Set `PORT` to change the listening port. In production, set `NODE_ENV=production
 - `POST /api/login` checks the configured password and issues an eight-hour, HTTP-only session cookie. Five incorrect attempts per client address are allowed per 15-minute window.
 - `POST /api/letters` requires that session and replaces the current letter in MongoDB or local JSON storage. Messages are limited to 4,000 characters.
 - The current letter is returned on the next successful login, replacing the default letter.
-- The page and `emotion.mp3` are served by the same server. Do not open `Winter.html` directly from disk; the API requires the server.
+- The page, `emotion.mp3`, and `Jinglepiano.mp3` are served by the same server. After a letter is successfully saved, playback switches to `Jinglepiano.mp3`. Do not open `Winter.html` directly from disk; the API requires the server.
 
 ## Deploy from GitHub
 

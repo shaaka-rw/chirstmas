@@ -306,6 +306,10 @@ async function handleRequest(request, response) {
     serveFile(request, response, path.join(__dirname, "emotion.mp3"), "audio/mpeg");
     return;
   }
+  if (pathname === "/Jinglepiano.mp3") {
+    serveFile(request, response, path.join(__dirname, "Jinglepiano.mp3"), "audio/mpeg");
+    return;
+  }
 
   sendJson(response, 404, { error: "Not found." });
 }
