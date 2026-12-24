@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Received Christmas Messages</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f0fff2;background:#071b13}
+    *{box-sizing:border-box}
+    body{min-height:100vh;margin:0;padding:24px;background:radial-gradient(ellipse at top,#174c2c,#071b13 65%)}
+    main{width:min(760px,100%);margin:7vh auto;padding:clamp(22px,5vw,42px);border:1px solid #65b97866;border-radius:20px;background:#0d281ddf;box-shadow:0 20px 70px #0007}
+    h1{margin:0 0 8px;color:#c9f5ce;font-size:clamp(1.8rem,5vw,2.7rem)}
+    p{line-height:1.55}
+    a{color:#a7e9ae}
+    form{display:grid;gap:12px;width:min(380px,100%);margin-top:24px}
+    label{font-weight:600}
+    input,button{min-height:48px;padding:12px 14px;border:1px solid #6fbd7e;border-radius:10px;font:inherit}
+    input{background:#071b13;color:#fff}
+    button{background:#267b3b;color:white;font-weight:700;cursor:pointer}
+    button:hover{background:#31934b}
+    #status{min-height:1.5em;color:#d4f1d8}
+    #messages{display:grid;gap:14px;margin:24px 0 0;padding:0;list-style:none}
+    #messages li{padding:18px;border:1px solid #4d9d5b66;border-radius:12px;background:#102e20}
+    .message-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;color:#a8d9af;font-size:.9rem}
+    .message-copy{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Messages received 🎄</h1>
+    <p>Sign in to read the Christmas messages.</p>
+    <form id="login-form">
+      <label for="password">Received-messages password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Show messages</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <ul id="messages" hidden></ul>
+    <p><a href="/Winter.html">Back to Winter Village</a></p>
+  </main>
+  <script>
+    const form = document.querySelector("#login-form");
+    const passwordInput = document.querySelector("#password");
+    const status = document.querySelector("#status");
+    const messagesList = document.querySelector("#messages");
+
+    function renderMessages(messages) {
+      messagesList.replaceChildren();
+      if (!messages.length) {
+        status.textContent = "No messages have been received yet.";
+      } else {
+        status.textContent = `${messages.length} message${messages.length === 1 ? "" : "s"} received.`;
+      }
+
+      for (const message of messages) {
+        const item = document.createElement("li");
+        const metadata = document.createElement("div");
+        const sender = document.createElement("strong");
+        const date = document.createElement("time");
+        const copy = document.createElement("p");
+        metadata.className = "message-meta";
+        sender.textContent = message.sender;
+        if (message.createdAt) {
+          const createdAt = new Date(message.createdAt);
+          if (!Number.isNaN(createdAt.getTime())) {
+            date.dateTime = createdAt.toISOString();
+            date.textContent = createdAt.toLocaleString();
+          }
+        }
+        copy.className = "message-copy";
+        copy.textContent = message.message;
+        metadata.append(sender, date);
+        item.append(metadata, copy);
+        messagesList.append(item);
+      }
+      messagesList.hidden = false;
+      form.hidden = true;
+    }
+
+    async function loadMessages() {
+      const response = await fetch("/api/received/messages", { credentials: "same-origin" });
+      if (!response.ok) return false;
+      const result = await response.json();
+      if (!Array.isArray(result.messages)) throw new Error("Received messages response is invalid.");
+      renderMessages(result.messages);
+      return true;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      status.textContent = "Checking password...";
+      try {
+        const response = await fetch("/api/received/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ password: passwordInput.value }),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          status.textContent = result.error || "Unable to sign in.";
+          return;
+        }
+        if (result.ok !== true) throw new Error("Received-messages login response is invalid.");
+        passwordInput.value = "";
+        await loadMessages();
+      } catch (error) {
+        status.textContent = "Unable to load messages. Please try again.";
+        console.error("Unable to load received messages:", error);
+      }
+    });
+
+    loadMessages().catch((error) => {
+      status.textContent = "Unable to load messages. Please try again.";
+      console.error("Unable to load received messages:", error);
+    });
+  </script>
+</body>
+</html>

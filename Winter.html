@@ -77,6 +77,12 @@ body.writing-mode .vk-key{height:clamp(40px,4.5vw,48px)}
 .music-label{display:flex;flex-direction:column;gap:2px}
 .music-label strong{font-size:11px;font-weight:500}
 .music-label small{color:#e5b7ca;font-size:9px}
+#music-indicator[hidden],#instagram-cta[hidden]{display:none}
+#instagram-cta{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:7;display:inline-flex;align-items:center;padding:10px 14px;border:1px solid #79c88a99;border-radius:999px;background:rgba(7,24,15,.94);box-shadow:0 4px 16px #04110999;color:#d9ffdd;font:600 12px/1.2 'Poppins',sans-serif;text-decoration:none}
+#instagram-cta:hover{background:#205b31}
+#instagram-cta:focus-visible{outline:2px solid #e5ffe8;outline-offset:3px}
+#gift-image[hidden]{display:none}
+#gift-image{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:5;display:block;width:min(180px,30vw);max-height:30vh;object-fit:contain;padding:12px;border:1px solid #79c88a88;border-radius:24px;background:rgba(7,24,15,.88);box-shadow:0 8px 24px #04110999}
 @keyframes music-bounce{to{transform:scaleY(.35)}}
 #login-panel{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(23,9,24,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 #login-panel[hidden]{display:none}
@@ -101,37 +107,86 @@ body.writing-mode .vk-key{height:clamp(40px,4.5vw,48px)}
 .login-key:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .login-key.action{flex:1.6;max-width:180px;color:#fff4cb}
 #winter-title{position:fixed;top:max(18px,env(safe-area-inset-top));left:50%;z-index:11;width:calc(100% - 24px);transform:translateX(-50%);padding:10px 24px;color:#f8e9ff;font:600 clamp(1.8rem,4.5vw,2.6rem)/1.1 'Dancing Script',cursive;text-align:center;text-shadow:0 0 8px #fff,0 0 20px #aaf2ff,0 0 34px #dca4ff;white-space:normal;pointer-events:none}
-#tree-message{position:fixed;top:50%;left:50%;z-index:3;width:clamp(190px,32vw,280px);height:auto;overflow:visible;transform:translate(-50%,-50%) scale(.92);opacity:0;pointer-events:none;will-change:opacity,transform}
-#tree-message text{fill:#fff3f8;font:600 clamp(2.2rem,5vw,4.2rem)/1 'Dancing Script',cursive;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #ff86b9) drop-shadow(0 0 24px #dca4ff)}
+#tree-message{position:fixed;top:50%;left:50%;z-index:3;width:min(360px,90vw);height:auto;overflow:visible;transform:translate(-50%,-50%) scale(.92);opacity:0;pointer-events:none;will-change:opacity,transform}
+#tree-message text{fill:#fff3f8;font:600 clamp(12px,4vw,16px)/1 'Dancing Script',cursive;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #ff86b9) drop-shadow(0 0 24px #dca4ff)}
 body.login-complete #winter-title{opacity:0;visibility:hidden}
 @media(max-width:600px){
  #winter-title{padding:8px 12px;font-size:clamp(1.5rem,7vw,2rem)}
- #tree-message{width:clamp(170px,55vw,230px)}
- #tree-message text{font-size:clamp(1.8rem,8vw,2.6rem)}
+ #tree-message{width:90vw}
+ #gift-image{width:min(130px,32vw);padding:8px}
  #login-panel{padding:12px}
  .login-card p{margin-bottom:16px}
  #login-keyboard{gap:6px}
  .login-key-row{gap:4px}
  .login-key{height:50px;padding:3px}
 }
+@media(max-width:600px){
+ #login-form{top:30%}
+ #login-keyboard .login-key{height:40px}
+}
+body{background:#07180f;color:#effff2}
+body::before{background:radial-gradient(ellipse at 17% 28%,#38b75c55 0,transparent 32%),radial-gradient(ellipse at 73% 20%,#2c8a4c44 0,transparent 30%),radial-gradient(ellipse at 54% 37%,#a7e8a633 0,transparent 36%),linear-gradient(180deg,#07180f 0%,#123b25 52%,#1d5935 76%,#07180f 100%)}
+#letter-panel article{background:rgba(151,226,164,.1);color:#effff2}
+#letter-panel h2,#writer-status{color:#c7f5cb}
+.letter-copy{color:#effff2}
+.typing-cursor{color:#8ce89b}
+.vk-key{border-color:#9bd8a255;background:#16482b;box-shadow:inset 2px 2px 3px #8acb93,inset -2px -2px 3px #0b2818,0 4px 6px #04110999}
+.vk-face{background:linear-gradient(180deg,#55a968,#286c3b);box-shadow:inset 0 1px #b4e6b9,inset -1px -1px #194c2a}
+.vk-key.send .vk-face{background:linear-gradient(180deg,#83d18d,#328049)}
+.vk-key:focus-visible{outline-color:#effff2}
+#close-letter:hover{background:rgba(58,145,75,.55)}
+.music-indicator{border-color:#79c88a55;background:rgba(7,24,15,.88);color:#effff2}
+.music-bars i{background:#75d487}
+.music-label small{color:#b4dabb}
+#login-panel{background:rgba(4,17,10,.58)}
+.login-card h1{color:#e2ffe4;text-shadow:0 0 9px #fff,0 0 24px #77d88a}
+.login-card p{color:#d2f0d7}
+.login-name-field{width:min(360px,100%);margin:0 auto 22px;text-align:left}
+.login-name-field label,.password-field label{color:#effff2;text-shadow:0 0 8px #48a95e}
+#login-name,#login-password{display:block;width:100%;height:54px;padding:12px 16px;border:2px solid #6fbd7e;border-radius:11px;background:rgba(7,24,15,.7);color:#effff2;font:500 1rem/1.2 'Poppins',sans-serif;box-shadow:0 0 12px #367d4655}
+#login-name{margin-top:7px}
+#login-password{height:58px;margin:0;text-shadow:none;letter-spacing:.04em;caret-color:#a1eaaa;animation:none}
+#login-password::placeholder,#login-name::placeholder{color:#b9d9be;opacity:.65;text-shadow:none}
+#login-password:focus,#login-name:focus{outline:2px solid #83d18d;outline-offset:2px}
+.password-field label{background:#205b31;backdrop-filter:blur(8px)}
+#login-status{color:#c7f5cb}
+#login-keyboard{gap:6px}
+.login-key-row{gap:5px}
+.login-key{border-color:#6fbd7e88;color:#e5ffe8;text-shadow:0 0 6px #53b968;animation:none}
+.login-key.action{color:#ffebaa}
+.login-key:focus-visible{outline-color:#e5ffe8}
+#winter-title{color:#e2ffe4;text-shadow:0 0 8px #fff,0 0 20px #7fda8f,0 0 34px #dca4ff}
+#tree-message text{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #65d87a) drop-shadow(0 0 24px #267a3a)}
+.music-indicator.is-unavailable .music-bars i{background:#a9c5ae}
 </style>
 <body>
 <section id="login-panel" role="dialog" aria-modal="true" aria-labelledby="login-title">
- <div class="login-card">
-  <h1 id="login-title">Enter ...(Hint)</h1>
-  <p>Queen & Remy</p>
+ <form class="login-card" id="login-form">
+  <h1 id="login-title">Welcome to Winter Village</h1>
+  <p>Share a little Christmas kindness.</p>
+  <div class="login-name-field">
+   <label for="login-name">Your name</label>
+   <input id="login-name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="Enter your name" required>
+  </div>
   <div class="password-field">
-   <label id="login-password-label" for="login-password">combine</label>
-   <input id="login-password" type="text" inputmode="none" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="128" placeholder="Qu..." readonly>
+   <label id="login-password-label" for="login-password">Password</label>
+   <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Enter the password" required>
   </div>
   <div id="login-status" role="status" aria-live="polite"></div>
- </div>
+  <button type="submit" hidden aria-hidden="true" tabindex="-1">Enter</button>
+ </form>
  <div id="login-keyboard" aria-label="Password keyboard"></div>
 </section>
-<div id="winter-title" aria-hidden="true">Merry Christmas to You, Umutoni</div>
-<svg id="tree-message" viewBox="0 0 240 240" aria-hidden="true">
- <defs><path id="tree-message-curve" d="M120 210 A90 90 0 1 1 120 30 A90 90 0 1 1 120 210"/></defs>
- <text><textPath href="#tree-message-curve" startOffset="50%" text-anchor="middle">Only You Reine</textPath></text>
+<div id="winter-title" aria-hidden="true">Merry Christmas, Dear Friend!</div>
+<svg id="tree-message" viewBox="0 0 360 160" aria-hidden="true">
+ <defs>
+  <path id="tree-message-name-curve" d="M40 110 A150 150 0 0 1 320 110"/>
+  <path id="tree-message-wish-curve" d="M40 128 A150 150 0 0 1 320 128"/>
+  <path id="tree-message-year-curve" d="M40 146 A150 150 0 0 1 320 146"/>
+ </defs>
+ <text><textPath id="tree-message-name" href="#tree-message-name-curve" startOffset="50%" text-anchor="middle">Dear, Friend</textPath></text>
+ <text><textPath href="#tree-message-wish-curve" startOffset="50%" text-anchor="middle">SEGO is wishing you</textPath></text>
+ <text><textPath href="#tree-message-year-curve" startOffset="50%" text-anchor="middle">Merry Christmas and a Happy New Year!</textPath></text>
 </svg>
 <section id="letter-panel" hidden>
  <div id="letter-column">
@@ -149,6 +204,8 @@ body.login-complete #winter-title{opacity:0;visibility:hidden}
  <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
  <span class="music-label"><strong id="music-status">Loading music</strong><small>Only U </small></span>
 </div>
+<a id="instagram-cta" href="https://www.instagram.com/_s_e.g_o_/" target="_blank" rel="noopener noreferrer" hidden>If you want yours, click here</a>
+<img id="gift-image" src="/gift.gif" alt="Animated Christmas gift" hidden>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -181,8 +238,8 @@ onresize=resize;resize()
 let seed=1325
 function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const tau=2*Math.PI,turns=6.5,arrival=p=>.74+8.7*p-1.85*p*p
-const BUILD_SPEED=0.25,TREE_BUILD_DURATION=8.7
-let treeRotationMultiplier=1
+const BUILD_SPEED=0.5,TREE_BUILD_DURATION=8.7
+let treeRotationMultiplier=2
 const radiusAt=p=>2.33*Math.pow(1-p,.84)+.04
 function polar(r,a,y){return new T.Vector3(r*Math.sin(a),y,r*Math.cos(a))}
 function garlandPoint(p){return polar(radiusAt(p)+.13,tau*turns*p,-2.75+5.85*p)}
@@ -191,11 +248,11 @@ function material(vertexShader,fragmentShader,extra={}){
 }
 const floor=new T.Mesh(new T.CircleGeometry(9,96),material(
  'varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- 'varying vec2 v;void main(){float r=length(v);float grain=fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5);gl_FragColor=vec4(mix(vec3(.24,.09,.16),vec3(1.,.72,.82),smoothstep(.3,3.,r))+grain*.02,1.-smoothstep(3.,8.,r));}',{transparent:true,depthWrite:false}))
+ 'varying vec2 v;void main(){float r=length(v);float grain=fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5);gl_FragColor=vec4(mix(vec3(.08,.2,.11),vec3(.78,.94,.8),smoothstep(.3,3.,r))+grain*.02,1.-smoothstep(3.,8.,r));}',{transparent:true,depthWrite:false}))
 floor.rotation.x=-Math.PI/2;floor.position.y=-3.28;scene.add(floor)
-const villageGround=new T.Mesh(new T.PlaneGeometry(50,42),new T.MeshStandardMaterial({color:0xf0cedc,roughness:1}))
+const villageGround=new T.Mesh(new T.PlaneGeometry(50,42),new T.MeshStandardMaterial({color:0xd9ecdc,roughness:1}))
 villageGround.rotation.x=-Math.PI/2;villageGround.position.set(0,-3.36,-10);scene.add(villageGround)
-const hill=new T.Mesh(new T.SphereGeometry(1,32,18),new T.MeshStandardMaterial({color:0xf8dce5,roughness:1}))
+const hill=new T.Mesh(new T.SphereGeometry(1,32,18),new T.MeshStandardMaterial({color:0xe6f3e7,roughness:1}))
 hill.scale.set(15,2.1,3.8);hill.position.set(0,-4.25,-13);scene.add(hill)
 const trunk=new T.Mesh(new T.CylinderGeometry(.035,.19,6.38),new T.MeshStandardMaterial({color:0x603729}))
 tree.add(trunk)
@@ -204,7 +261,7 @@ function dot(v,b,w){dots.push(...v.toArray());times.push(b);widths.push(w)}
 const glass=material('varying vec3 n;void main(){n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  'varying vec3 n;uniform vec3 tint;void main(){vec3 N=normalize(n);float l=max(0.,dot(N,normalize(vec3(-.45,.7,.6))));float rim=pow(1.-abs(N.z),2.);gl_FragColor=vec4(tint*(.29+.86*l+.36*smoothstep(.25,.6,-N.y))+vec3(.98,.84,.58)*rim+pow(l,40.)+ .6*(1.-smoothstep(.05,.13,length(N.xy-vec2(-.32,.41)))),1.);}')
 const sphere=new T.SphereGeometry(1,20,16)
-const paints=[[1,.045,.12],[1,.68,.13],[.86,.98,1]].map(c=>{let m=glass.clone();m.uniforms.tint={value:new T.Vector3(...c)};return m})
+const paints=[[.18,.88,.32],[1,.68,.13],[.86,.98,1]].map(c=>{let m=glass.clone();m.uniforms.tint={value:new T.Vector3(...c)};return m})
 // Each spray opens when the spiral crosses its azimuth.
 for(let row=0;row<23;row++){
  const h=row/23,count=Math.round(24-16*h)
@@ -232,7 +289,7 @@ function geometry(data){
  return g
 }
 tree.add(new T.LineSegments(geometry({position:pos,color:colors,birth}),material(
- 'attribute float birth;attribute vec3 color;varying vec3 c;void main(){float d=max(0.,t-birth),k=smoothstep(0.,.68,d);vec3 v=position;v.xz*=k;v.y+=(1.-k)*length(position.xz)*.6+sin(11.*d)*exp(-3.*d)*.34;vec3 foliage=mix(vec3(.08,.72,.32),vec3(1.,.24,.62),smoothstep(-2.67,3.01,position.y));c=mix(vec3(.005,.002,.01),foliage,k);gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}',
+ 'attribute float birth;attribute vec3 color;varying vec3 c;void main(){float d=max(0.,t-birth),k=smoothstep(0.,.68,d);vec3 v=position;v.xz*=k;v.y+=(1.-k)*length(position.xz)*.6+sin(11.*d)*exp(-3.*d)*.34;vec3 foliage=mix(vec3(.035,.2,.075),vec3(.08,.78,.28),smoothstep(-2.67,3.01,position.y));c=mix(vec3(.005,.02,.008),foliage,k);gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}',
  'varying vec3 c;void main(){gl_FragColor=vec4(c,1.);}')))
 for(let i=0;i<=720;i++)dot(garlandPoint(i/720),arrival(i/720),i%6?6:30)
 for(let i=0;i<360;i++){
@@ -257,12 +314,12 @@ const flakes=[]
 for(let i=0;i<900;i++)flakes.push(16*random()-8,11*random(),10*random()-6)
 scene.add(new T.Points(geometry({position:flakes}),material(
  'void main(){vec3 v=position;v.y=mod(v.y-t*(.39+.25*fract(v.x)),11.)-5.5;v.x+=.25*sin(t+v.z);gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);gl_PointSize=s*(1.5+4.*fract(v.z));}',
- 'void main(){gl_FragColor=vec4(1.,.79,.88,.8*(1.-smoothstep(.15,.5,length(gl_PointCoord-.5))));}',{transparent:true,depthWrite:false})))
+ 'void main(){gl_FragColor=vec4(.82,1.,.86,.8*(1.-smoothstep(.15,.5,length(gl_PointCoord-.5))));}',{transparent:true,depthWrite:false})))
 let time=0,angle=0,x=null,last=performance.now()
 const clamp=v=>Math.min(1,Math.max(0,v))
-const loginPanel=document.querySelector('#login-panel'),loginInput=document.querySelector('#login-password')
+const loginPanel=document.querySelector('#login-panel'),loginInput=document.querySelector('#login-password'),loginNameInput=document.querySelector('#login-name'),loginForm=document.querySelector('#login-form')
 const loginKeyboard=document.querySelector('#login-keyboard'),loginStatus=document.querySelector('#login-status')
-let loginPassed=false,treeBuildElapsed=TREE_BUILD_DURATION,letterDismissed=false,loginPending=false
+let loginPassed=false,treeBuildElapsed=TREE_BUILD_DURATION,letterDismissed=false,loginPending=false,loggedInName=''
 function addLoginKeyRow(keys){
  const row=document.createElement('div');row.className='login-key-row'
  for(const item of keys){
@@ -274,19 +331,24 @@ function addLoginKeyRow(keys){
  }
  loginKeyboard.append(row)
 }
+addLoginKeyRow(Array.from('1234567890'))
 addLoginKeyRow(Array.from('QWERTYUIOP'))
 addLoginKeyRow(Array.from('ASDFGHJKL'))
 addLoginKeyRow([...Array.from('ZXCVBNM'),{value:'BACKSPACE',label:'⌫',action:true}])
-addLoginKeyRow([{value:'CLEAR',label:'CLEAR',action:true},{value:'UNLOCK',label:'UNLOCK',action:true}])
+addLoginKeyRow([{value:'SPACE',label:'SPACE',action:true},{value:'CLEAR',label:'CLEAR',action:true},{value:'UNLOCK',label:'UNLOCK',action:true}])
 async function attemptLogin(){
  if(loginPending)return
+ if(!loginNameInput.value.trim()||!loginInput.value){
+  loginStatus.textContent='Enter your name and password to continue.'
+  return
+ }
  loginPending=true;loginStatus.textContent='Checking password...'
  try{
-  const response=await fetch('/api/login',{
+  const response=await fetch('/api/access',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
    credentials:'same-origin',
-   body:JSON.stringify({password:loginInput.value})
+   body:JSON.stringify({name:loginNameInput.value,password:loginInput.value})
   })
   const result=await response.json()
   if(!response.ok){
@@ -297,9 +359,13 @@ async function attemptLogin(){
    return
   }
   if(result.ok!==true)throw new Error('Login API returned an invalid response.')
-  if(typeof result.letter==='string'&&result.letter.trim()){
-   letterCharacters=Array.from(result.letter)
+  if(result.redirect==='/received.html'){
+   window.location.assign(result.redirect)
+   return
   }
+  if(typeof result.name!=='string')throw new Error('Login API did not return the signed-in name.')
+  loggedInName=result.name
+  letterCharacters=Array.from(LETTER_TEXT(loggedInName))
   loginPassed=true;treeBuildElapsed=0;loginPanel.hidden=true;loginStatus.textContent=''
   document.body.classList.add('login-complete')
  }catch(error){
@@ -312,24 +378,29 @@ async function attemptLogin(){
 function pressLoginKey(value){
  if(value==='UNLOCK'){attemptLogin();return}
  if(value==='CLEAR'){loginInput.value='';loginStatus.textContent='';return}
+ if(value==='SPACE'&&loginInput.value.length<128){loginInput.value+=' ';loginStatus.textContent='';return}
  if(value==='BACKSPACE'){loginInput.value=loginInput.value.slice(0,-1);loginStatus.textContent='';return}
- if(/^[A-Z]$/.test(value)&&loginInput.value.length<128){
-  loginInput.value=(loginInput.value+value).toUpperCase()
+ if(/^[A-Z0-9]$/.test(value)&&loginInput.value.length<128){
+  loginInput.value+=value.toLowerCase()
   loginStatus.textContent=''
  }
 }
+loginForm.addEventListener('submit',event=>{event.preventDefault();attemptLogin()})
 loginKeyboard.addEventListener('click',event=>{
  const key=event.target.closest('.login-key')
  if(key)pressLoginKey(key.dataset.key)
 })
 addEventListener('keydown',event=>{
  if(loginPanel.hidden)return
+ if(event.target.matches('input'))return
  if(/^[a-z]$/i.test(event.key)){event.preventDefault();pressLoginKey(event.key.toUpperCase())}
+ else if(/^[0-9]$/.test(event.key)){event.preventDefault();pressLoginKey(event.key)}
+ else if(event.key===' '){event.preventDefault();pressLoginKey('SPACE')}
  else if(event.key==='Backspace'){event.preventDefault();pressLoginKey('BACKSPACE')}
  else if(event.key==='Enter'&&event.target.closest('.login-key'))return
- else if(event.key==='Enter'){event.preventDefault();pressLoginKey('UNLOCK')}
+ else if(event.key==='Enter'){event.preventDefault();attemptLogin()}
  })
-const fireworks=[],fireworkColors=['#ff86b9','#ffd166','#fff2a6','#f3a5ff']
+const fireworks=[],fireworkColors=['#55d878','#a4ed9a','#ffd166','#dfffe1']
 let nextFirework=0,lastFireworkTime=null
 function launchFirework(){
  const x=innerWidth*(.18+Math.random()*.64),y=innerHeight*(.12+Math.random()*.36)
@@ -345,7 +416,8 @@ function drawFireworks(t,buildTime){
  fireworksContext.clearRect(0,0,innerWidth,innerHeight)
  if(loginPassed&&buildTime>=TREE_BUILD_DURATION&&t>=nextFirework){
   launchFirework()
-  nextFirework=t+1+Math.random()*.8
+  const delay=1+Math.random()*.8
+  nextFirework=t+delay/(messageSent?5:1)
  }
  for(let i=fireworks.length-1;i>=0;i--){
   const particle=fireworks[i]
@@ -363,10 +435,11 @@ function drawFireworks(t,buildTime){
 function draw(t){
  const buildTime=treeBuildElapsed
  const splitLayout=innerWidth>800&&loginPassed&&buildTime>=TREE_BUILD_DURATION&&!letterDismissed
- const messageProgress=loginPassed?clamp((buildTime-6.2)/1.5):0
+ const messageProgress=messageSent?1:0
  treeMessage.style.opacity=messageProgress
  camera.updateMatrixWorld()
- const messageAnchor=treeMessageAnchor.set(tree.position.x,tree.position.y+.2*tree.scale.y,tree.position.z).project(camera)
+ const messageHeight=messageSent?3.3:.2
+ const messageAnchor=treeMessageAnchor.set(tree.position.x,tree.position.y+messageHeight*tree.scale.y,tree.position.z).project(camera)
  treeMessage.style.left=`${(messageAnchor.x+1)*50}%`
  treeMessage.style.top=`${(1-messageAnchor.y)*50}%`
  treeMessage.style.transform=`translate(-50%,-50%) scale(${.92+.08*messageProgress})`
@@ -396,7 +469,7 @@ canvas.onpointermove=e=>{if(x!==null){angle+=(e.clientX-x)*.01;x=e.clientX;draw(
 canvas.onlostpointercapture=()=>x=null
 const backgroundMusic=new Audio('emotion.mp3')
 backgroundMusic.loop=true;backgroundMusic.volume=.35;backgroundMusic.preload='auto';backgroundMusic.autoplay=true
-const musicIndicator=document.querySelector('#music-indicator'),musicStatus=document.querySelector('#music-status')
+const musicIndicator=document.querySelector('#music-indicator'),musicStatus=document.querySelector('#music-status'),instagramCta=document.querySelector('#instagram-cta'),giftImage=document.querySelector('#gift-image')
 let currentMusicFile='emotion.mp3'
 backgroundMusic.addEventListener('playing',()=>{musicIndicator.classList.add('is-playing');musicStatus.textContent=currentMusicFile==='Jinglepiano.mp3'?'Now playing ':'Now playing'})
 backgroundMusic.addEventListener('pause',()=>{if(!musicUnavailable){musicIndicator.classList.remove('is-playing');musicStatus.textContent='Music paused'}})
@@ -428,9 +501,16 @@ async function switchToJinglePiano(){
 }
 const letterPanel=document.querySelector('#letter-panel'),letterCopy=document.querySelector('#letter-copy')
 const letterText=document.querySelector('#letter-content'),virtualKeyboard=document.querySelector('#virtual-keyboard'),writerStatus=document.querySelector('#writer-status'),closeLetterButton=document.querySelector('#close-letter')
-const treeMessage=document.querySelector('#tree-message'),treeMessageText=treeMessage.querySelector('textPath'),treeMessageAnchor=new T.Vector3()
-const LETTER_TEXT="As Christmas comes around, I find myself remembering the moments we shared. Even though life has taken us in different directions, a part of me will always appreciate the memories we created together.\n\nI don't know what the future holds for us, but I sincerely wish you happiness, peace, and love this Christmas. Maybe we are no longer together, but that doesn't mean I have forgotten how special you once were to me.\n\nMerry Christmas. ❤️🎄 May your heart find every beautiful thing it deserves."
-let letterCharacters=Array.from(LETTER_TEXT)
+const treeMessage=document.querySelector('#tree-message'),treeMessageText=treeMessage.querySelector('#tree-message-name'),treeMessageAnchor=new T.Vector3()
+const LETTER_TEXT = name => `Noheli nziza, nshuti yanjye ${name}! 🎄❤️
+
+Muri ibi bihe byiza byo kwizihiza Noheli, SEGO nkwifurije ibyishimo byinshi, amahoro, urukundo n'impamvu nyinshi zo guhora useka.
+
+Uyu munsi mukuru ukuzanire ibyiringiro bishya, amahirwe meshi n'ibyishimo bitagira ingano. Ibikugora bizakoroherere, inzozi zawe sigerweho, kandi buri munsi wawe urangwe n'imigisha y'Imana.
+
+Ndagushimira kubyo wapffashije,  ineza n'ubucuti dusangiye. Nkwifurije ko wakomeza kugubwa neza  gukomera kandi no gukomeza gusenga  n'ibindi bihe byinshi byiza wiyifuriza mumutime wawe.
+
+Noheli nziza n'umwaka mushya muhire! Imana iguhe umugisha wowe n'umuryango wawe, ibarinde kandi ibahe ibyiza byinshi. ❤️🎁`;let letterCharacters=[]
 const virtualKeys=new Map()
 const LETTER_TYPING_DELAY=100
 let letterIndex=0,letterStarted=false,writingMode=false,messageSent=false,sendingMessage=false,userMessage='',typewriterTimer=0,writingTimer=0
@@ -456,7 +536,7 @@ function startWriting(){
  letterText.textContent='';letterText.contentEditable='true';letterText.setAttribute('role','textbox')
  letterText.setAttribute('aria-label','Write your message');letterText.setAttribute('aria-multiline','true')
  letterPanel.classList.remove('typing-done')
- writerStatus.textContent='Send your message using the Virtual Keyboard.'
+ writerStatus.textContent='Write your message using the Virtual Keyboard.'
 }
 function updateWrittenMessage(syncText=true){
  messageSent=false
@@ -491,16 +571,18 @@ letterText.addEventListener('paste',event=>{
 })
 async function sendWrittenMessage(){
  if(sendingMessage)return
+ const sender=loggedInName.trim()
+ if(!sender){writerStatus.textContent='Your login name is missing. Please refresh and log in again.';return}
  if(!userMessage.trim()){writerStatus.textContent='Write a message before sending.';return}
  sendingMessage=true
  const message=userMessage.trim()
- writerStatus.textContent='Saving your letter...'
+ writerStatus.textContent='Sending your message...'
  try{
   const response=await fetch('/api/letters',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
    credentials:'same-origin',
-   body:JSON.stringify({message})
+   body:JSON.stringify({sender,message})
   })
   const result=await response.json()
   if(!response.ok){
@@ -509,10 +591,13 @@ async function sendWrittenMessage(){
   }
   if(result.ok!==true)throw new Error('Letter API returned an invalid response.')
   letterCharacters=Array.from(message);userMessage=message;letterText.textContent=message
-  messageSent=true;writerStatus.textContent='Letter saved.'
-  treeMessageText.textContent='Merry Christmas to Reine'
-  treeRotationMultiplier=2.5
+  messageSent=true;writerStatus.textContent='Your message was received. Thank you!'
+  treeMessageText.textContent=`Dear, ${sender}`
+  treeRotationMultiplier=4
+  musicIndicator.hidden=true;instagramCta.hidden=false
+  giftImage.hidden=false
   switchToJinglePiano()
+  letterDismissed=true;letterPanel.hidden=true;document.body.classList.remove('letter-open','writing-mode')
  }catch(error){
   writerStatus.textContent='Unable to save the letter. Please try again.'
   console.error('Unable to save the written letter:',error)
